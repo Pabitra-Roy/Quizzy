@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ level_title }} quiz &middot; Quizzy{% endblock %}
+{% block content %}
+<section id="quiz-root" class="quiz"
+         data-question-url="{{ url_for('api_question', attempt_id=attempt.id) }}"
+         data-answer-url="{{ url_for('api_answer', attempt_id=attempt.id) }}"
+         data-login-url="{{ url_for('login') }}"
+         data-csrf="{{ csrf_token() }}">
+  <div class="quiz-head">
+    <span class="badge badge-level level-{{ attempt.level }}">{{ level_title }}</span>
+    <span id="progress-label" class="progress-label">Loading&hellip;</span>
+    <span id="timer-text" class="timer-text" aria-live="off">{{ seconds_per_question }}</span>
+  </div>
+  <div class="progress"><span id="progress-bar"></span></div>
+  <div class="timer"><span id="timer-bar"></span></div>
+
+  <article class="card question-card">
+    <p id="subject" class="subject"></p>
+    <div id="question-text" class="question-text"></div>
+    <div id="options" class="options" role="group" aria-label="Answer options"></div>
+    <p id="status" class="status muted" role="status"></p>
+  </article>
+  <noscript><p class="flash flash-error">JavaScript is required to take the quiz.</p></noscript>
+  <p class="muted center small">Tip: press A&ndash;D or 1&ndash;4 to answer. Unanswered questions score zero.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/quiz.js') }}"></script>
+{% endblock %}

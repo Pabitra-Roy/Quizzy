@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Congratulations &middot; Quizzy{% endblock %}
+{% block content %}
+<section class="card final-hero">
+  <div class="trophy" aria-hidden="true">&#127942;</div>
+  <h1>Congratulations, {{ g.user.name }}!</h1>
+  <p class="lead">You passed Easy, Medium and Hard with at least {{ pass_percent }}% each. You have shown a strong command of programming, networks, operating systems, architecture, algorithms, databases and SQL.</p>
+</section>
+
+<div class="grid grid-3">
+  {% for lv in levels %}
+  <article class="card level-card level-{{ lv.key }} status-passed">
+    <div class="level-head"><h3>{{ lv.title }}</h3><span class="badge badge-passed">Passed</span></div>
+    <dl class="stats">
+      <div><dt>Best score</dt><dd>{{ '%.1f'|format(lv.best_percentage) }}%</dd></div>
+      <div><dt>Attempts</dt><dd>{{ lv.attempts }}</dd></div>
+    </dl>
+  </article>
+  {% endfor %}
+</div>
+
+<p class="center muted">Total completed attempts: {{ total_attempts }}</p>
+<div class="actions">
+  <a class="btn btn-primary btn-lg" href="{{ url_for('levels') }}">Play again or review history</a>
+  <a class="btn btn-ghost btn-lg" href="{{ url_for('index') }}">Dashboard</a>
+</div>
+{% endblock %}

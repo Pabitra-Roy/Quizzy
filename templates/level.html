@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Choose a level &middot; Quizzy{% endblock %}
+{% block content %}
+<h1>Choose your level</h1>
+<p class="muted">Pass a level with at least {{ pass_percent }}% to unlock the next one. Failed levels can be retried as often as you like.</p>
+
+<div class="grid grid-3">
+  {% for lv in levels %}
+  <article class="card level-card level-{{ lv.key }} status-{{ lv.status }}">
+    <div class="level-head">
+      <h3>{{ lv.title }}</h3>
+      <span class="badge badge-{{ lv.status }}">
+        {% if lv.status == 'passed' %}Passed{% elif lv.status == 'locked' %}Locked{% else %}Unlocked{% endif %}
+      </span>
+    </div>
+    <p class="muted">{{ lv.tagline }}</p>
+    <dl class="stats">
+      <div><dt>Best score</dt><dd>{{ '%.1f'|format(lv.best_percentage) }}%</dd></div>
+      <div><dt>Attempts</dt><dd>{{ lv.attempts }}</dd></div>
+    </dl>
+    {% if lv.unlocked %}
+      <form method="post" action="{{ url_for('start_quiz', level=lv.key) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-block">
+          {% if lv.active_attempt_id %}Resume{% elif lv.status == 'passed' %}Play again{% elif lv.attempts > 0 %}Retry{% else %}Start{% endif %}
+        </button>
+      </form>
+    {% else %}
+      <button type="button" class="btn btn-block" disabled>Locked</button>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>
+
+{% if completed %}
+  <p class="center"><a class="btn btn-ghost" href="{{ url_for('final') }}">You completed every level &ndash; view your achievement</a></p>
+{% endif %}
+
+<h2 class="section-title">Attempt history</h2>
+{% if history %}
+<div class="table-wrap card">
+  <table>
+    <thead>
+      <tr><th>Completed (UTC)</th><th>Level</th><th>Correct</th><th>Incorrect</th><th>Unanswered</th><th>Score</th><th>Result</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for h in history %}
+      <tr>
+        <td>{{ h.completed_at }}</td>
+        <td>{{ level_meta[h.level].title }}</td>
+        <td>{{ h.correct_count }}/{{ h.total_questions }}</td>
+        <td>{{ h.incorrect_count }}</td>
+        <td>{{ h.unanswered_count }}</td>
+        <td>{{ '%.1f'|format(h.percentage) }}%</td>
+        <td>{% if h.passed %}<span class="badge badge-passed">Passed</span>{% else %}<span class="badge badge-failed">Not passed</span>{% endif %}</td>
+        <td><a href="{{ url_for('result', attempt_id=h.id) }}">Review</a></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <p class="muted">No completed attempts yet. Start your first quiz above!</p>
+{% endif %}
+{% endblock %}

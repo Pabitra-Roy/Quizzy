@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &middot; Quizzy{% endblock %}
+{% block content %}
+<section class="hero card">
+  <div>
+    <h1>Hello, {{ g.user.name }}!</h1>
+    <p class="lead">Test your Computational Science fundamentals across three levels. Each level has 20 multiple-choice questions, 20 seconds per question, and you need {{ pass_percent }}% to advance.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('levels') }}">Start Quiz</a>
+      {% if completed %}<a class="btn btn-ghost btn-lg" href="{{ url_for('final') }}">View your achievement</a>{% endif %}
+    </div>
+  </div>
+</section>
+
+<h2 class="section-title">Your progress</h2>
+<div class="grid grid-3">
+  {% for lv in levels %}
+  <article class="card level-card level-{{ lv.key }} status-{{ lv.status }}">
+    <div class="level-head">
+      <h3>{{ lv.title }}</h3>
+      <span class="badge badge-{{ lv.status }}">
+        {% if lv.status == 'passed' %}Passed{% elif lv.status == 'locked' %}Locked{% else %}Unlocked{% endif %}
+      </span>
+    </div>
+    <p class="muted">{{ lv.tagline }}</p>
+    <dl class="stats">
+      <div><dt>Best score</dt><dd>{{ '%.1f'|format(lv.best_percentage) }}%</dd></div>
+      <div><dt>Attempts</dt><dd>{{ lv.attempts }}</dd></div>
+    </dl>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

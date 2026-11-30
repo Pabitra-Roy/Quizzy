@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Log in &middot; Quizzy{% endblock %}
+{% block content %}
+<section class="auth-card card">
+  <h1>Welcome back</h1>
+  <p class="muted">Log in to continue your quiz journey.</p>
+  {% if error %}
+    <ul class="error-list" role="alert"><li>{{ error }}</li></ul>
+  {% endif %}
+  <form method="post" action="{{ url_for('login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required autocomplete="email" value="{{ email }}">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" required autocomplete="current-password">
+    <button type="submit" class="btn btn-primary btn-block">Log in</button>
+  </form>
+  <p class="muted center">New here? <a href="{{ url_for('register') }}">Create an account</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ code }} {{ name }} &middot; Quizzy{% endblock %}
+{% block content %}
+<section class="card auth-card center">
+  <h1>{{ code }}</h1>
+  <h2>{{ name }}</h2>
+  <p class="muted">{{ description }}</p>
+  <a class="btn btn-primary" href="{{ url_for('index') }}">Back to dashboard</a>
+</section>
+{% endblock %}
